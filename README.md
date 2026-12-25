@@ -32,8 +32,16 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/showcase.png" alt="Lembar: the Write view, the graph view and the phone layout" width="100%">
+  <img src="docs/screenshots/showcase.png" alt="Lembar MD: the Write view with its formatting toolbar, the graph view and the phone layout" width="100%">
 </p>
+
+## New in 0.2
+
+- **Formatting toolbar** in Write and Split view, and along the bottom on phones. It inserts plain Markdown.
+- **Add images and video** from the toolbar: the photo library on a phone, a file dialog on desktop.
+- **Notes name themselves** from their first line when you leave an "Untitled" document.
+- **Find your exports:** *Open folder* on desktop, *Save / share* on iOS. PDF export goes through the system print dialog.
+- **Version number** at the bottom of Settings.
 
 ## Highlights
 
