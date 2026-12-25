@@ -1,0 +1,85 @@
+import { backend } from "../native/backend";
+import proseCss from "../styles/prose.css?raw";
+import { render } from "../reader/markdown";
+import { loadImage } from "../reader/Reader";
+import { title } from "../lib/text";
+import { fail, getState, toast } from "../workspace/store";
+
+const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+async function article(path: string, text: string): Promise<string> {
+  const box = document.createElement("template");
+  box.innerHTML = render(text);
+  box.content.querySelectorAll(".copy").forEach((b) => b.remove());
+  box.content.querySelectorAll("input").forEach((i) => i.setAttribute("disabled", ""));
+  // Video and audio stay as relative links next to the exported page.
+  box.content.querySelectorAll("video[data-src], audio[data-src]").forEach((m) => m.setAttribute("src", m.getAttribute("data-src")!));
+  await Promise.all(
+    [...box.content.querySelectorAll("img")].map(async (img) => {
+      const src = img.getAttribute("src") ?? "";
+      await loadImage(path, src).then((u) => img.setAttribute("src", u), () => {});
+    }),
+  );
+  return box.innerHTML;
+}
+
+export function htmlDocument(name: string, body: string): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(name)}</title>
+<style>
+body{margin:0;padding:56px 24px;background:#fbf9f4;color:#24211c}
+${proseCss}
+</style>
+</head>
+<body>
+<article class="prose">
+${body}
+</article>
+</body>
+</html>
+`;
+}
+
+export async function exportHtml() {
+  const { active, docs } = getState();
+  if (!active) return;
+  try {
+    const name = title(active);
+    const saved = await backend.exportFile(`${name}.html`, htmlDocument(name, await article(active, docs[active].text)));
+    if (saved) toast("HTML exported");
+  } catch (e) {
+    fail(e);
+  }
+}
+
+export async function exportPdf() {
+  const { active, docs } = getState();
+  if (!active) return;
+  try {
+    const root = document.getElementById("print-root")!;
+    root.innerHTML = `<article class="prose">${await article(active, docs[active].text)}</article>`;
+    await Promise.all([...root.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
+    const previous = document.title;
+    document.title = title(active);
+    addEventListener("afterprint", () => (document.title = previous), { once: true });
+    await backend.print();
+  } catch (e) {
+    fail(e);
+  }
+}
+
+export async function share() {
+  const { active, docs } = getState();
+  if (!active) return;
+  const file = new File([docs[active].text], `${title(active)}.md`, { type: "text/markdown" });
+  try {
+    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: title(active) });
+    else if (await backend.exportFile(file.name, docs[active].text)) toast("Copy saved");
+  } catch (e) {
+    if (!String(e).includes("AbortError")) fail(e);
+  }
+}
