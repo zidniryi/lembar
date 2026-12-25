@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "fileAssociations": [
+      { "ext": ["md", "markdown", "mdx"], "name": "Markdown", "mimeType": "text/markdown", "role": "Editor" },
+      { "ext": ["md", "markdown", "mdx"], "name": "Markdown (x)", "mimeType": "text/x-markdown", "role": "Editor" },
+      { "ext": ["txt"], "name": "Text", "mimeType": "text/plain", "role": "Editor" }
+    ]
+  }
+}
