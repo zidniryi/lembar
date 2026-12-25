@@ -549,6 +549,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         if !welcome.exists() {
             docs::atomic_write(&welcome, WELCOME)?;
         }
+    }
+    // iOS moves the app container on every install or update, which strands the stored paths.
+    if first_run || cfg!(mobile) {
+        grants.roots.retain(|r| r.is_dir());
         grants.grant_root(&default_root);
         db.kv_set("grants", &serde_json::to_string(&grants)?)?;
     }

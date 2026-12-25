@@ -313,4 +313,4 @@ Without those secrets the APK is signed with a one-off key.
 - **macOS:** opening a Markdown file with Lembar was tested on Apple Silicon.
 - **Linux:** the `.deb` was built and opening a file was tested on Debian in a container, on x86_64 and arm64.
 - **Android:** builds, and opening a Markdown file with Lembar was tested on an arm64 emulator (API 36). Not yet tried on a physical device.
-- **iOS:** responsive layout and mobile code paths exist. The project has not been generated (`tauri ios init`) or tested. PDF export is desktop only.
+- **iOS:** builds and runs in the iOS Simulator. Not tried on a physical device, and releases do not include it. PDF export is desktop only.
