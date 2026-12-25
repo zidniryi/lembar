@@ -40,7 +40,7 @@
 - **Formatting toolbar** in Write and Split view, and along the bottom on phones. It inserts plain Markdown.
 - **Add images and video** from the toolbar: the photo library on a phone, a file dialog on desktop.
 - **Notes name themselves** from their first line when you leave an "Untitled" document.
-- **Find your exports:** *Open folder* on desktop, *Save / share* on iOS. PDF export goes through the system print dialog.
+- **Find your exports:** *Open folder* on desktop, *Save / share* on iOS. On Android you pick where to save, then *Open* it. PDF export goes through the system print dialog on desktop and Android.
 - **Version number** at the bottom of Settings.
 
 ## Highlights
@@ -321,4 +321,4 @@ Without those secrets the APK is signed with a one-off key.
 - **macOS:** opening a Markdown file with Lembar was tested on Apple Silicon.
 - **Linux:** the `.deb` was built and opening a file was tested on Debian in a container, on x86_64 and arm64.
 - **Android:** builds, and opening a Markdown file with Lembar was tested on an arm64 emulator (API 36). Not yet tried on a physical device.
-- **iOS:** builds and runs in the iOS Simulator. Not tried on a physical device, and releases do not include it. PDF export is desktop only.
+- **iOS:** builds and runs in the iOS Simulator. Not tried on a physical device, and releases do not include it. PDF export is not available on iOS.

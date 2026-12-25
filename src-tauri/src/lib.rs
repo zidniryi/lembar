@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+mod android;
 mod access;
 mod attach;
 mod db;
@@ -490,7 +492,24 @@ async fn export_file(app: AppHandle, name: String, content: String) -> R<Option<
         *app.state::<AppState>().exported.lock().unwrap_or_else(|e| e.into_inner()) = Some(p.clone());
         Ok(Some(s(&p)))
     }
-    #[cfg(mobile)]
+    #[cfg(target_os = "android")]
+    {
+        use std::io::Write;
+        use tauri_plugin_dialog::DialogExt;
+        use tauri_plugin_fs::FsExt;
+        let ext = if name.ends_with(".html") { "html" } else { "md" };
+        let Some(f) = app.dialog().file().set_file_name(&name).add_filter(ext, &[ext]).blocking_save_file() else {
+            return Ok(None);
+        };
+        // A content URI, not a path: only the fs plugin can write to it.
+        let target = f.to_string();
+        let mut options = tauri_plugin_fs::OpenOptions::new();
+        options.write(true).truncate(true);
+        app.fs().open(f, options).and_then(|mut file| file.write_all(content.as_bytes())).map_err(err)?;
+        *app.state::<AppState>().exported.lock().unwrap_or_else(|e| e.into_inner()) = Some(PathBuf::from(&target));
+        Ok(Some(target))
+    }
+    #[cfg(target_os = "ios")]
     {
         let dir = app.state::<AppState>().default_root.join("Exports");
         std::fs::create_dir_all(&dir).map_err(err)?;
@@ -515,10 +534,14 @@ fn print_page(window: WebviewWindow) -> R<()> {
     {
         window.print().map_err(err)
     }
-    #[cfg(mobile)]
+    #[cfg(target_os = "android")]
+    {
+        android::print(&window)
+    }
+    #[cfg(target_os = "ios")]
     {
         let _ = window;
-        Err("PDF export is available on desktop. Export HTML here instead.".into())
+        Err("PDF export is not available on iOS. Export HTML here instead.".into())
     }
 }
 
@@ -537,11 +560,24 @@ fn reveal(app: AppHandle, path: String) -> R<()> {
     app.opener().reveal_item_in_dir(p).map_err(err)
 }
 
-/// Shows the last export in the file manager. Takes no path, so it can reveal nothing else.
+/// Shows the last export in the file manager, or opens it on Android. Takes no path, so it can reveal nothing else.
 #[tauri::command]
 fn reveal_export(app: AppHandle) -> R<()> {
     let p = app.state::<AppState>().exported.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    app.opener().reveal_item_in_dir(p.ok_or("Nothing was exported yet")?).map_err(err)
+    let p = p.ok_or("Nothing was exported yet")?;
+    #[cfg(desktop)]
+    {
+        app.opener().reveal_item_in_dir(p).map_err(err)
+    }
+    #[cfg(target_os = "android")]
+    {
+        android::view(&app.get_webview_window("main").ok_or("No window")?, s(&p))
+    }
+    #[cfg(target_os = "ios")]
+    {
+        let _ = p;
+        Err("Use Save / share instead".into())
+    }
 }
 
 fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {

@@ -44,10 +44,15 @@ ${body}
 `;
 }
 
+const android = () => /Android/.test(navigator.userAgent);
+
 /** Offers a way to the saved file. A phone keeps it inside the app, so hand it to the share sheet. */
 export function exported(message: string, name: string, content: string) {
   if (!backend.native) return toast(message);
-  if (!getState().mobile) return toast(message, { label: "Open folder", run: () => void backend.revealExport().catch(fail) });
+  const reveal = () => void backend.revealExport().catch(fail);
+  if (!getState().mobile) return toast(message, { label: "Open folder", run: reveal });
+  // Android already asked where to save, so the button opens what is there.
+  if (android()) return toast(message, { label: "Open", run: reveal });
   const file = new File([content], name, { type: name.endsWith(".html") ? "text/html" : "text/markdown" });
   if (!navigator.canShare?.({ files: [file] })) return toast(message);
   toast(message, {
@@ -71,8 +76,10 @@ export async function exportHtml() {
 export async function exportPdf() {
   const { active, docs } = getState();
   if (!active) return;
-  if (getState().mobile) return toast("PDF export needs the desktop app", { label: "Export HTML", run: () => void exportHtml() });
+  if (getState().mobile && !android()) return toast("PDF export is not on iOS yet", { label: "Export HTML", run: () => void exportHtml() });
   try {
+    // Android prints edge to edge, so the page margins come from CSS there.
+    document.documentElement.classList.toggle("android", android());
     const root = document.getElementById("print-root")!;
     root.innerHTML = `<article class="prose">${await article(active, docs[active].text)}</article>`;
     await Promise.all([...root.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));

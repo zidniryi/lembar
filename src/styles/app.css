@@ -272,6 +272,7 @@ kbd { font: 11.5px var(--mono); padding: 2px 7px; border: 1px solid var(--line);
   #print-root { display: block; color: #111; }
   #print-root .prose { font-size: 11.5pt; max-width: none; }
   #print-root .copy { display: none; }
+  html.android #print-root { padding: 14mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 }
 
 .ai-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; padding: 5px 10px; }
