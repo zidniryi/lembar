@@ -164,7 +164,7 @@ The release APK is unsigned: sign it with `apksigner` before installing. A file 
 ## CI and releases
 
 - `.github/workflows/ci.yml` runs tests and a frontend build on every pull request and push to `main`, with the Rust tests on Windows, macOS and Linux.
-- `.github/workflows/release.yml` runs on a `v*` tag. It repeats CI, then attaches Windows, macOS (universal) and Linux installers to a **draft** release for you to check and publish.
+- `.github/workflows/release.yml` runs on a `v*` tag. It repeats CI, builds Windows, macOS (universal), Linux (x86_64 and arm64) and Android packages, and publishes the release once all of them succeed.
 
 To release, set the same version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, commit, then:
 
@@ -174,6 +174,16 @@ git push origin v0.1.0
 ```
 
 The installers are not code signed, so Windows and macOS warn on first launch.
+
+To let a new APK update an installed one, every release has to be signed with the same key. Create it once, keep a backup, and store it in the repository secrets:
+
+```sh
+keytool -genkeypair -keystore lembar.keystore -alias lembar -keyalg RSA -keysize 2048 -validity 10000
+base64 -i lembar.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+Without those secrets the APK is signed with a one-off key.
 
 ## Layout
 
@@ -198,6 +208,7 @@ The installers are not code signed, so Windows and macOS warn on first launch.
 ## Platform status
 
 - **Windows:** primary target.
-- **macOS, Linux:** same code, but must be built and tested on those systems.
+- **macOS:** opening a Markdown file with Lembar was tested on Apple Silicon.
+- **Linux:** the `.deb` was built and opening a file was tested on Debian in a container, on x86_64 and arm64.
 - **Android:** builds, and opening a Markdown file with Lembar was tested on an arm64 emulator (API 36). Not yet tried on a physical device.
 - **iOS:** responsive layout and mobile code paths exist. The project has not been generated (`tauri ios init`) or tested. PDF export is desktop only.

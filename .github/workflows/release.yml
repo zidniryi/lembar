@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag such as v0.1.0 to build installers into a draft GitHub release.
+# Push a tag such as v0.1.0 to build every installer and publish a GitHub release.
+# The release stays a draft until all builds have succeeded.
 on:
   push:
     tags: ["v*"]
@@ -55,6 +56,9 @@ jobs:
           - os: ubuntu-22.04
             targets: ""
             args: ""
+          - os: ubuntu-22.04-arm
+            targets: ""
+            args: ""
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -82,3 +86,64 @@ jobs:
         with:
           releaseId: ${{ needs.draft.outputs.id }}
           args: ${{ matrix.args }}
+
+  android:
+    needs: draft
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build the APK
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android init --ci
+          cp -R src-tauri/icons/android/* src-tauri/gen/android/app/src/main/res/
+          npx tauri android build --apk --target aarch64 armv7
+      - name: Sign and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          keystore="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret. Signing with a one-off key, so this APK can't update an installed one."
+            export KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" -alias lembar -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lembar"
+          fi
+          apk="Lembar_${TAG#v}_android.apk"
+          "$tools/zipalign" -p 4 src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          gh release upload "$TAG" "$apk" --clobber
+
+  publish:
+    needs: [build, android]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release edit "$TAG" --draft=false --latest
