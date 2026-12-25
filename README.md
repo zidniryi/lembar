@@ -20,6 +20,33 @@
   <img src="docs/screenshots/showcase.png" alt="Lembar: the Write view, the graph view and the phone layout" width="100%">
 </p>
 
+## Download
+
+Get the installers from the [latest release](https://github.com/zidniryi/lembar/releases/latest). Sizes are for version 0.1.0.
+
+| Platform | File | Size |
+| --- | --- | --- |
+| macOS (Apple Silicon and Intel) | `universal.dmg` | 6.8 MB |
+| Windows 10 and 11, x64 | `x64-setup.exe` or `x64_en-US.msi` | 2.9 MB / 3.6 MB |
+| Debian, Ubuntu | `amd64.deb` or `arm64.deb` | 4 MB |
+| Fedora, RHEL | `x86_64.rpm` or `aarch64.rpm` | 4 MB |
+| Other Linux | `amd64.AppImage` or `aarch64.AppImage` | about 80 MB |
+| Android | `android.apk` | 14.5 MB |
+
+### First launch
+
+Lembar is not notarized or code signed yet, so your system warns you the first time.
+
+**macOS** may say Lembar is "damaged" or can't be verified. Move it to Applications, then run this once:
+
+```sh
+xattr -cr /Applications/Lembar.app
+```
+
+**Windows** SmartScreen may flag the installer. Click **More info**, then **Run anyway**.
+
+**Android** warns about installing from an unknown source, because Lembar is not on the Play Store. Allow it in the install prompt.
+
 ## Write and read
 
 Markdown marks step aside until your cursor reaches them. The text on disk stays exactly as you typed it.
