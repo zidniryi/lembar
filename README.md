@@ -17,6 +17,19 @@
 <sub>Sizes are for the Windows x64 build of version 0.1.0. The core is Rust and the interface is TypeScript, drawn by the system WebView (WebView2 on Windows), which is not counted in these sizes.</sub>
 
 <p align="center">
+  <a href="https://github.com/zidniryi/lembar/releases/latest"><img src="https://img.shields.io/github/v/release/zidniryi/lembar?label=release&color=bf5433" alt="Latest release"></a>
+  <a href="https://github.com/zidniryi/lembar/releases"><img src="https://img.shields.io/github/downloads/zidniryi/lembar/total?label=downloads&color=bf5433" alt="Total downloads"></a>
+  <a href="https://github.com/zidniryi/lembar/actions/workflows/ci.yml"><img src="https://github.com/zidniryi/lembar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/zidniryi/lembar/releases/latest"><img src="https://img.shields.io/badge/Download_for_macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS"></a>
+  <a href="https://github.com/zidniryi/lembar/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge" alt="Download for Windows"></a>
+  <a href="https://github.com/zidniryi/lembar/releases/latest"><img src="https://img.shields.io/badge/Download_for_Linux-333333?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"></a>
+  <a href="https://github.com/zidniryi/lembar/releases/latest"><img src="https://img.shields.io/badge/Download_for_Android-3DDC84?style=for-the-badge&logo=android&logoColor=black" alt="Download for Android"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/showcase.png" alt="Lembar: the Write view, the graph view and the phone layout" width="100%">
 </p>
 
