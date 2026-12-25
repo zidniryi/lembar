@@ -88,6 +88,25 @@ async function attachPasted(path: string, files: File[]) {
   insertLinks(path, rels);
 }
 
+/** The toolbar's picture button: phones offer the photo library, desktops a file dialog. */
+export function pickImage() {
+  const path = current?.state.facet(docPath);
+  if (!path) return;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*,video/*";
+  input.multiple = true;
+  // iOS only reports the choice for an input that is in the page.
+  input.hidden = true;
+  document.body.append(input);
+  input.oncancel = () => input.remove();
+  input.onchange = () => {
+    void attachPasted(path, [...(input.files ?? [])]);
+    input.remove();
+  };
+  input.click();
+}
+
 backend.onDropFiles((x, y) => {
   const v = current;
   if (!v) return toast("Open a document in Write or Source mode to add files");

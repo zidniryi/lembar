@@ -50,7 +50,7 @@
   color-scheme: dark;
 }
 
-html, body, #root { height: 100%; }
+html, body, #root { height: 100%; min-height: 100vh; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 13.5px/1.45 var(--ui); overflow: hidden; -webkit-font-smoothing: antialiased; }
 #print-root { display: none; }
 ::selection { background: var(--accent-soft); }
@@ -59,7 +59,7 @@ button { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transp
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid transparent; background-clip: padding-box; border-radius: 9px; }
 
-.app { display: flex; height: var(--vvh, 100%); padding-top: env(safe-area-inset-top); }
+.app { display: flex; height: var(--vvh, 100vh); padding-top: env(safe-area-inset-top); }
 .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
 /* controls */
@@ -205,7 +205,7 @@ audio.cm-img { width: 100%; }
 kbd { font: 11.5px var(--mono); padding: 2px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--paper); white-space: nowrap; }
 
 /* Zen: only the page. */
-.zen :is(.side, .status, .mobile-nav) { display: none; }
+.zen :is(.side, .status, .mobile-nav, .fmt.desk) { display: none; }
 .zen .top { position: fixed; inset: 0 0 auto; z-index: 10; background: var(--paper); border-color: transparent; opacity: 0; transition: opacity .25s; }
 .zen .top:hover, .zen .top:focus-within { opacity: 1; }
 
@@ -236,6 +236,7 @@ kbd { font: 11.5px var(--mono); padding: 2px 7px; border: 1px solid var(--line);
 .editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--accent-soft); color: var(--ink); }
 
 .fmt { display: none; }
+.fmt.desk { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
 .mobile-nav, .fab { display: none; }
 
 /* phones */
@@ -250,6 +251,7 @@ kbd { font: 11.5px var(--mono); padding: 2px 7px; border: 1px solid var(--line);
   .row { min-height: 44px; font-size: 15px; }
   .icon-btn { width: 40px; height: 40px; }
   .editor .cm-scroller { padding: 0 18px; }
+  .fmt.desk { display: none; }
   .fmt { display: flex; flex: none; overflow-x: auto; gap: 2px; padding: 4px 6px; border-top: 1px solid var(--line); background: var(--rail); }
   .mobile-nav { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; border-top: 1px solid var(--line); background: var(--rail); padding-bottom: env(safe-area-inset-bottom); }
   .mobile-nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 11px; color: var(--ink-2); }
@@ -257,6 +259,8 @@ kbd { font: 11.5px var(--mono); padding: 2px 7px; border: 1px solid var(--line);
   .typing .mobile-nav { display: none; }
   .fab { display: grid; place-items: center; position: fixed; right: 18px; bottom: calc(72px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: 17px; background: var(--accent); color: #fff; box-shadow: var(--shadow); z-index: 6; }
   .veil { padding-top: 5vh; }
+  /* iOS zooms the page into any focused field below 16px, pushing it off the screen. */
+  input, select, textarea { font-size: 16px !important; }
 }
 @media (hover: none) { .tab .x { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

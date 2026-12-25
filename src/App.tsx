@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Bold, Code, FileText, Heading, Italic, Library, Link, List, ListChecks, Plus, Quote, Search, Settings as Gear } from "lucide-react";
+import { BookOpen, Bold, Code, FileText, Heading, Heading1, Heading2, Heading3, Italic, Library, Link, List, ListChecks, ListOrdered, Plus, Quote, Search, Settings as Gear, SquareCode, Strikethrough, Table, ImagePlus } from "lucide-react";
 import { Sidebar } from "./sidebar/Sidebar";
 import { Header } from "./shell/Header";
-import { Editor, format } from "./editor/Editor";
+import { Editor, format, pickImage } from "./editor/Editor";
 import { Reader } from "./reader/Reader";
 import { Palette } from "./palette/Palette";
 import { Settings } from "./settings/Settings";
@@ -93,6 +93,26 @@ function Status() {
   );
 }
 
+const deskTools = [
+  ["Heading 1", Heading1, "h1", "1"], ["Heading 2", Heading2, "h2", "2"], ["Heading 3", Heading3, "h3", "3"],
+  ["Bold", Bold, "bold", "B"], ["Italic", Italic, "italic", "I"], ["Strikethrough", Strikethrough, "strike", "Shift X"],
+  ["Bulleted list", List, "bullet", "Shift 8"], ["Numbered list", ListOrdered, "numbered", "Shift 7"], ["Task list", ListChecks, "task", "Shift 9"],
+  ["Quote", Quote, "quote"], ["Link", Link, "link", "K"], ["Inline code", Code, "code", "Shift C"], ["Code block", SquareCode, "fence"], ["Table", Table, "table"],
+] as const;
+
+/** Buttons that insert Markdown syntax; the file stays plain text. Phones get MobileBar instead. */
+function FormatBar() {
+  const mod = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl ";
+  return (
+    <div className="fmt desk" role="toolbar" aria-label="Formatting">
+      {deskTools.map(([label, Icon, name, key]) => (
+        <button key={name} className="icon-btn" aria-label={label} title={key ? `${label} (${mod}${key})` : label} onPointerDown={(e) => e.preventDefault()} onClick={() => format(name)}><Icon size={16} /></button>
+      ))}
+      <button className="icon-btn" aria-label="Add image" title="Add image or video" onPointerDown={(e) => e.preventDefault()} onClick={pickImage}><ImagePlus size={16} /></button>
+    </div>
+  );
+}
+
 function Workspace() {
   const graphActive = useStore((s) => s.graphActive);
   const active = useStore((s) => s.active);
@@ -144,6 +164,7 @@ function Workspace() {
       <div className="stage" key={active}>
         {view !== "read" && (
           <div className="pane">
+            {view !== "source" && <FormatBar />}
             <Editor path={active} source={view !== "write"} onLine={view === "split" ? setLine : undefined} />
           </div>
         )}
@@ -172,6 +193,7 @@ function MobileBar() {
           {tools.map(([label, Icon, name]) => (
             <button key={label} className="icon-btn" aria-label={label} onPointerDown={(e) => e.preventDefault()} onClick={() => format(name)}><Icon size={17} /></button>
           ))}
+          <button className="icon-btn" aria-label="Add image" onPointerDown={(e) => e.preventDefault()} onClick={pickImage}><ImagePlus size={17} /></button>
         </div>
       )}
       <nav className="mobile-nav">
@@ -221,8 +243,11 @@ export function App() {
     // Follow the on-screen keyboard so the toolbar stays above it.
     const viewport = () => {
       if (!visualViewport || innerWidth >= 760) return document.documentElement.style.removeProperty("--vvh");
-      document.documentElement.style.setProperty("--vvh", `${visualViewport.height}px`);
-      setTyping(innerHeight - visualViewport.height > 140);
+      const keyboard = innerHeight - visualViewport.height > 140;
+      // With the keyboard closed iOS reports the height without the safe areas; let CSS size the app then.
+      if (keyboard) document.documentElement.style.setProperty("--vvh", `${visualViewport.height}px`);
+      else document.documentElement.style.removeProperty("--vvh");
+      setTyping(keyboard);
     };
     const over = (e: DragEvent) => e.dataTransfer?.types.includes("Files") && e.preventDefault();
     const drop = (e: DragEvent) => {
