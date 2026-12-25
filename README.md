@@ -2,7 +2,9 @@
   <img src="docs/icon.png" alt="Lembar logo" width="120">
 </p>
 
-<h1 align="center">Lembar</h1>
+<h1 align="center">Lembar MD</h1>
+
+<p align="center"><strong>Lembar MD – Markdown editor &amp; notes</strong></p>
 
 <p align="center">
   <em>A clean sheet for your Markdown.</em><br>
