@@ -48,6 +48,7 @@ export interface Backend {
   appPath(): Promise<string>;
   openExternal(url: string): Promise<void>;
   reveal(path: string): Promise<void>;
+  revealExport(): Promise<void>;
 }
 
 export const backend: Backend = "__TAURI_INTERNALS__" in globalThis ? tauriBackend : webBackend;

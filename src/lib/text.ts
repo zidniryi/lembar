@@ -65,3 +65,21 @@ export function ago(ms: number): string {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
+
+/** A file name taken from the first line with words in it, or "" when there is none. */
+export function titleFrom(text: string): string {
+  for (const line of text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").split("\n")) {
+    const name = line
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s*(?:(?:#{1,6}|>|[-*+]|\d+\.)\s+)*(?:\[[ xX]\]\s+)?/, "")
+      .replace(/```.*|^\s*[-=_*]{3,}\s*$|<[^>]*>|[*`~]|(?<!\w)_+|_+(?!\w)/g, "")
+      .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const short = [...name].slice(0, 60).join("").replace(/^[. ]+|[. ]+$/g, "");
+    if (short) return short;
+  }
+  return "";
+}

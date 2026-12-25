@@ -25,6 +25,8 @@ struct AppState {
     pending: Mutex<Vec<String>>,
     /// Files from the last drag and drop. Only the OS can put paths here.
     dropped: Mutex<Vec<PathBuf>>,
+    /// The last exported file. It may sit outside every granted folder.
+    exported: Mutex<Option<PathBuf>>,
 }
 
 type St<'a> = State<'a, AppState>;
@@ -485,6 +487,7 @@ async fn export_file(app: AppHandle, name: String, content: String) -> R<Option<
             return Err(format!("Please keep the .{ext} extension"));
         }
         docs::atomic_write(&p, &content)?;
+        *app.state::<AppState>().exported.lock().unwrap_or_else(|e| e.into_inner()) = Some(p.clone());
         Ok(Some(s(&p)))
     }
     #[cfg(mobile)]
@@ -534,6 +537,13 @@ fn reveal(app: AppHandle, path: String) -> R<()> {
     app.opener().reveal_item_in_dir(p).map_err(err)
 }
 
+/// Shows the last export in the file manager. Takes no path, so it can reveal nothing else.
+#[tauri::command]
+fn reveal_export(app: AppHandle) -> R<()> {
+    let p = app.state::<AppState>().exported.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    app.opener().reveal_item_in_dir(p.ok_or("Nothing was exported yet")?).map_err(err)
+}
+
 fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let data_dir = app.path().app_data_dir()?;
     std::fs::create_dir_all(&data_dir)?;
@@ -563,6 +573,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         default_root,
         pending: Mutex::new(vec![]),
         dropped: Mutex::new(vec![]),
+        exported: Mutex::new(None),
     });
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).filter(|p| p.is_file()).collect();
     receive(app.handle(), args.iter().filter_map(|p| dunce::canonicalize(p).ok()).collect());
@@ -614,7 +625,7 @@ pub fn run() {
             boot, take_pending, pick_workspace, pick_files, remove_workspace, list_tree, read_file, write_file,
             create_file, create_folder, rename_entry, move_entry, remove_entry, search, read_asset, media_path, open_asset, save_asset, attach_dropped, import_text,
             kv_get, kv_set, draft_save, draft_clear, drafts, history_add, history_list, history_get, export_file,
-            print_page, open_external, reveal, app_path
+            print_page, open_external, reveal, reveal_export, app_path
         ])
         .build(tauri::generate_context!())
         .expect("error while starting Lembar");

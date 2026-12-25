@@ -44,13 +44,25 @@ ${body}
 `;
 }
 
+/** Offers a way to the saved file. A phone keeps it inside the app, so hand it to the share sheet. */
+export function exported(message: string, name: string, content: string) {
+  if (!backend.native) return toast(message);
+  if (!getState().mobile) return toast(message, { label: "Open folder", run: () => void backend.revealExport().catch(fail) });
+  const file = new File([content], name, { type: name.endsWith(".html") ? "text/html" : "text/markdown" });
+  if (!navigator.canShare?.({ files: [file] })) return toast(message);
+  toast(message, {
+    label: "Save / share",
+    run: () => void navigator.share({ files: [file] }).catch((e) => String(e).includes("AbortError") || fail(e)),
+  });
+}
+
 export async function exportHtml() {
   const { active, docs } = getState();
   if (!active) return;
   try {
     const name = title(active);
-    const saved = await backend.exportFile(`${name}.html`, htmlDocument(name, await article(active, docs[active].text)));
-    if (saved) toast("HTML exported");
+    const html = htmlDocument(name, await article(active, docs[active].text));
+    if (await backend.exportFile(`${name}.html`, html)) exported("HTML exported", `${name}.html`, html);
   } catch (e) {
     fail(e);
   }
@@ -59,6 +71,7 @@ export async function exportHtml() {
 export async function exportPdf() {
   const { active, docs } = getState();
   if (!active) return;
+  if (getState().mobile) return toast("PDF export needs the desktop app", { label: "Export HTML", run: () => void exportHtml() });
   try {
     const root = document.getElementById("print-root")!;
     root.innerHTML = `<article class="prose">${await article(active, docs[active].text)}</article>`;
@@ -78,7 +91,7 @@ export async function share() {
   const file = new File([docs[active].text], `${title(active)}.md`, { type: "text/markdown" });
   try {
     if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: title(active) });
-    else if (await backend.exportFile(file.name, docs[active].text)) toast("Copy saved");
+    else if (await backend.exportFile(file.name, docs[active].text)) exported("Copy saved", file.name, docs[active].text);
   } catch (e) {
     if (!String(e).includes("AbortError")) fail(e);
   }

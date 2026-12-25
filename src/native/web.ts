@@ -190,4 +190,5 @@ export const webBackend: Backend = {
   print: async () => window.print(),
   openExternal: async (url) => void window.open(url, "_blank", "noopener"),
   reveal: async () => {},
+  revealExport: async () => {},
 };

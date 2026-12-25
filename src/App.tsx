@@ -224,10 +224,17 @@ function Toast() {
   useEffect(() => {
     if (!toast) return;
     setShown(true);
-    const t = setTimeout(() => setShown(false), 3200);
+    const t = setTimeout(() => setShown(false), toast.action ? 8000 : 3200);
     return () => clearTimeout(t);
   }, [toast]);
-  return shown && toast ? <div className="toast" role="status">{toast.text}</div> : null;
+  if (!shown || !toast) return null;
+  const { action } = toast;
+  return (
+    <div className="toast" role="status">
+      {toast.text}
+      {action && <button onClick={() => { setShown(false); action.run(); }}>{action.label}</button>}
+    </div>
+  );
 }
 
 export function App() {

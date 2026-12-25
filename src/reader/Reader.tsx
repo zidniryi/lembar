@@ -26,7 +26,8 @@ export function loadMedia(doc: string, src: string): Promise<string> {
 export function Reader({ path, text, syncLine }: { path: string; text: string; syncLine?: number }) {
   const scroller = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
+  // null while the whole document is on screen: there is no progress to show.
+  const [progress, setProgress] = useState<number | null>(null);
   const jump = useStore((s) => s.jump);
   const html = useMemo(() => ({ __html: render(text) }), [text]);
 
@@ -41,7 +42,8 @@ export function Reader({ path, text, syncLine }: { path: string; text: string; s
 
   const measure = () => {
     const b = scroller.current;
-    if (b) setProgress(b.scrollHeight <= b.clientHeight + 1 ? 1 : b.scrollTop / (b.scrollHeight - b.clientHeight));
+    // The bottom padding can make a short page scroll, so compare the text itself.
+    if (b) setProgress((body.current?.offsetHeight ?? 0) + 44 <= b.clientHeight ? null : Math.min(1, b.scrollTop / Math.max(1, b.scrollHeight - b.clientHeight)));
   };
 
   useEffect(() => {
@@ -104,7 +106,7 @@ export function Reader({ path, text, syncLine }: { path: string; text: string; s
 
   return (
     <div className="pane" style={{ position: "relative" }}>
-      <div className="ribbon" style={{ height: `${progress * 100}%` }} role="progressbar" aria-label="Reading progress" aria-valuenow={Math.round(progress * 100)} />
+      {progress !== null && <div className="ribbon" style={{ height: `${progress * 100}%` }} role="progressbar" aria-label="Reading progress" aria-valuenow={Math.round(progress * 100)} />}
       <div ref={scroller} onScroll={measure} style={{ flex: 1, overflow: "auto", padding: "44px 34px 30vh" }}>
         <article ref={body} className="prose" onClick={click} dangerouslySetInnerHTML={html} />
       </div>

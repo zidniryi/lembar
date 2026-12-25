@@ -8,7 +8,7 @@ import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState, Facet } from "@codemirror/state";
 import { drawSelection, EditorView, keymap, placeholder } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
-import { edit, fail, getState, toast, useStore } from "../workspace/store";
+import { edit, fail, getState, toast, useStore, adoptTitle } from "../workspace/store";
 import { formats, type Format } from "./commands";
 import { focusParagraph, livePreview } from "./livePreview";
 import { allDocuments } from "../graph/documents";
@@ -88,6 +88,8 @@ async function attachPasted(path: string, files: File[]) {
   insertLinks(path, rels);
 }
 
+let picking = false;
+
 /** The toolbar's picture button: phones offer the photo library, desktops a file dialog. */
 export function pickImage() {
   const path = current?.state.facet(docPath);
@@ -99,8 +101,13 @@ export function pickImage() {
   // iOS only reports the choice for an input that is in the page.
   input.hidden = true;
   document.body.append(input);
-  input.oncancel = () => input.remove();
+  picking = true;
+  input.oncancel = () => {
+    picking = false;
+    input.remove();
+  };
   input.onchange = () => {
+    picking = false;
     void attachPasted(path, [...(input.files ?? [])]);
     input.remove();
   };
@@ -113,6 +120,23 @@ backend.onDropFiles((x, y) => {
   const path = v.state.facet(docPath);
   const at = v.posAtCoords({ x: x / devicePixelRatio, y: y / devicePixelRatio }) ?? undefined;
   backend.attachDropped(path).then((rels) => insertLinks(path, rels, at), fail);
+});
+
+/** Name an untitled document when the writer steps out of it, not while they type. */
+const nameOnLeave = EditorView.domEventHandlers({
+  blur(_, view) {
+    const path = view.state.facet(docPath);
+    setTimeout(() => {
+      // Switching windows, the find panel and the picture picker are not leaving.
+      if (picking || !document.hasFocus() || view.dom.contains(document.activeElement)) return;
+      void adoptTitle(path);
+    }, 150);
+    return false;
+  },
+  focus() {
+    picking = false;
+    return false;
+  },
 });
 
 const pasteFiles = EditorView.domEventHandlers({
@@ -153,6 +177,7 @@ export function Editor({ path, source, onLine }: { path: string; source: boolean
             extensions: [
               history(),
               pasteFiles,
+              nameOnLeave,
               drawSelection(),
               closeBrackets(),
               autocompletion({ override: [wikiComplete], icons: false }),

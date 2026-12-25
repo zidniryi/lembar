@@ -3,7 +3,7 @@ import { linksFor, markdownFor, pastedName } from "../src/editor/attach";
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { EditorState, type StateCommand, type Transaction } from "@codemirror/state";
-import { decode, encode, fuzzy, joinRelative, stats } from "../src/lib/text";
+import { decode, encode, fuzzy, joinRelative, stats, titleFrom } from "../src/lib/text";
 import { outline, render, toggleTask } from "../src/reader/markdown";
 import { buildGraph } from "../src/graph/links";
 import { zoomAt } from "../src/graph/GraphView";
@@ -112,4 +112,13 @@ it("packs a document and its links for a model without the home folder", () => {
   expect(out).toContain('<document path="a.md">\none\n</document>');
   expect(out).toContain('path="sub/c.md"');
   expect(out).not.toContain("/home/me");
+});
+
+describe("titleFrom", () => {
+  it("takes the first line with words, without Markdown marks", () => {
+    expect(titleFrom("\n# **Rencana** rilis: v0.2\nisi")).toBe("Rencana rilis v0.2");
+    expect(titleFrom("---\ntags: a\n---\n![foto](assets/a.jpg)\n\n- [ ] Belanja [[Pasar|pasar]] snake_case")).toBe("Belanja pasar snake_case");
+    expect(titleFrom("```\n\n...\n")).toBe("");
+    expect([...titleFrom("a".repeat(200))].length).toBe(60);
+  });
 });

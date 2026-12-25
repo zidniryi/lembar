@@ -45,4 +45,5 @@ export const tauriBackend: Backend = {
   appPath: () => invoke("app_path"),
   openExternal: (url) => invoke("open_external", { url }),
   reveal: (path) => invoke("reveal", { path }),
+  revealExport: () => invoke("reveal_export"),
 };

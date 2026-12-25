@@ -1,13 +1,14 @@
 import { useSyncExternalStore } from "react";
 import { backend, type Draft, type Node } from "../native/backend";
 import { confirmAction } from "../ui";
-import { basename, decode, dirname, encode, isUnder, title, type Format } from "../lib/text";
+import { basename, decode, dirname, encode, isUnder, title, titleFrom, type Format } from "../lib/text";
 
 export type Mode = "write" | "source" | "split" | "read";
 export type SaveStatus = "saved" | "dirty" | "saving" | "error" | "conflict";
 export type Overlay = "palette" | "settings" | "history" | "shortcuts" | "ai" | null;
 export type Panel = "files" | "search" | "outline";
 
+export interface ToastAction { label: string; run: () => void }
 export interface Doc { path: string; text: string; saved: string; format: Format; mtime: number; status: SaveStatus; rev: number }
 
 export interface Settings {
@@ -45,7 +46,7 @@ export interface State {
   drafts: Draft[];
   /** A one-shot request to scroll the open document to a source line. */
   jump: { line: number; n: number } | null;
-  toast: { text: string; n: number } | null;
+  toast: { text: string; n: number; action?: ToastAction } | null;
 }
 
 let state: State = {
@@ -80,7 +81,7 @@ export function useStore<T>(select: (s: State) => T): T {
 }
 
 let toastN = 0;
-export const toast = (text: string) => set({ toast: { text, n: ++toastN } });
+export const toast = (text: string, action?: ToastAction) => set({ toast: { text, n: ++toastN, action } });
 export const fail = (e: unknown) => toast(String(e instanceof Error ? e.message : e));
 
 export function setSettings(patch: Partial<Settings>) {
@@ -188,6 +189,8 @@ export async function syncExternal() {
 /* ---------- documents ---------- */
 
 export async function open(path: string, line?: number) {
+  const left = state.active;
+  if (left && left !== path) void adoptTitle(left);
   try {
     if (!state.docs[path]) {
       const doc = await load(path);
@@ -268,6 +271,26 @@ async function relocate(path: string, action: () => Promise<string>) {
   }
 }
 export const rename = (path: string, name: string) => relocate(path, () => backend.rename(path, name));
+const naming = new Set<string>();
+
+/** An "Untitled" document takes its first line as its name once you step away from it. */
+export async function adoptTitle(path: string) {
+  const doc = state.docs[path];
+  if (!doc || !state.settings.autosave || doc.status === "conflict" || naming.has(path)) return;
+  if (!/^Untitled( \d+)?$/.test(title(path))) return;
+  const name = titleFrom(doc.text);
+  if (!name || /^Untitled( \d+)?$/i.test(name)) return;
+  const dir = dirname(path);
+  const nodes = (list: Node[]): Node[] => list.flatMap((n) => [n, ...nodes(n.children ?? [])]);
+  const taken = new Set(Object.values(state.trees).flatMap(nodes).filter((n) => dirname(n.path) === dir).map((n) => basename(n.path).toLowerCase()));
+  const ext = basename(path).slice(title(path).length);
+  let next = name;
+  for (let i = 2; taken.has((next + ext).toLowerCase()); i++) next = `${name} ${i}`;
+  naming.add(path);
+  await rename(path, next + ext);
+  naming.delete(path);
+}
+
 export const move = (path: string, dir: string) => relocate(path, () => backend.move(path, dir));
 
 export async function remove(path: string) {

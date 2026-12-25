@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { exported } from "../export/export";
 import { allDocuments } from "../graph/documents";
 import { title } from "../lib/text";
 import { backend } from "../native/backend";
@@ -50,7 +51,7 @@ export function AiDialog() {
             <p className="quiet">{context.count} {context.count === 1 ? "document" : "documents"}, about {tokens(context.text).toLocaleString()} tokens</p>
             <div className="actions">
               <button className="btn primary" disabled={!context.text} onClick={() => copy(context.text)}>Copy</button>
-              <button className="btn" disabled={!context.text} onClick={() => backend.exportFile(`${title(active)}.context.md`, context.text).then((p) => p && toast("Saved"), fail)}>Save as file…</button>
+              <button className="btn" disabled={!context.text} onClick={() => backend.exportFile(`${title(active)}.context.md`, context.text).then((p) => p && exported("Saved", `${title(active)}.context.md`, context.text), fail)}>Save as file…</button>
             </div>
           </>
         ) : (

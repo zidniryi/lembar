@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import { set, setSettings, useStore, type Settings as Prefs } from "../workspace/store";
 import { Modal } from "../ui";
 import { applyPreset, type Preset } from "../palette/commands";
@@ -55,6 +56,7 @@ export function Settings() {
         {check("zen", "Zen mode")}
         {check("autosave", "Autosave")}
         <button className="btn" onClick={() => set({ overlay: "shortcuts" })}>Keyboard shortcuts</button>
+        <p style={{ margin: "14px 0 0", textAlign: "center", fontSize: 12, color: "var(--ink-3, var(--ink-2))" }}>Lembar MD v{version}</p>
       </div>
     </Modal>
   );
