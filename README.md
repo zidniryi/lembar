@@ -20,6 +20,16 @@
   <img src="docs/screenshots/showcase.png" alt="Lembar: the Write view, the graph view and the phone layout" width="100%">
 </p>
 
+## Highlights
+
+<table>
+<tr>
+<td width="33%" valign="top"><h3>🕸️ Graph view</h3>Your <code>[[wiki]]</code> links drawn as a map of your notes. <a href="#see-how-your-notes-connect">See it</a></td>
+<td width="33%" valign="top"><h3>🤖 AI ready</h3>Agents search and follow your linked notes over MCP, read only. <a href="#use-your-notes-with-ai">How it works</a></td>
+<td width="33%" valign="top"><h3>⌨️ Keyboard first</h3>Press <kbd>Ctrl</kbd> <kbd>P</kbd> and go anywhere. <a href="#shortcuts">All shortcuts</a></td>
+</tr>
+</table>
+
 ## Download
 
 Get the installers from the [latest release](https://github.com/zidniryi/lembar/releases/latest). Sizes are for version 0.1.0.
@@ -70,7 +80,46 @@ Markdown marks step aside until your cursor reaches them. The text on disk stays
 
 Paste a screenshot, or drag files onto the page. Lembar copies them into an `assets` folder beside the document and writes an ordinary relative link, so the Markdown still works elsewhere. Images show in place, video and audio play, other files become links.
 
+## See how your notes connect
+
+Write `[[Note name]]` or an ordinary Markdown link, and the two documents are joined in the graph. A `[[link]]` to a note you haven't written yet shows up too.
+
+```mermaid
+graph LR
+  A([Project plan]) --- B([Meeting notes])
+  A --- C([Research])
+  C --- D([Sources])
+  B --- E([To do])
+  C -.- F([Idea not written yet])
+  classDef note fill:#fbf7ee,stroke:#bf5433,color:#24201b
+  classDef missing fill:#fbf7ee,stroke:#bf5433,color:#6b6359,stroke-dasharray:4
+  class A,B,C,D,E note
+  class F missing
+```
+
+Here is a real folder: 381 documents and 1,020 links. Pinch, scroll or <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> to zoom, click a dot to open it.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/05-graph.png"><img src="docs/screenshots/05-graph.png" alt="Graph"></a><br><sub>Graph</sub></td>
+<td width="50%" align="center" valign="top"><a href="docs/screenshots/06-graph-zoom.png"><img src="docs/screenshots/06-graph-zoom.png" alt="Zoomed in, dark"></a><br><sub>Zoomed in, dark</sub></td>
+</tr>
+</table>
+
 ## Use your notes with AI
+
+The same links that draw the graph give a model its context.
+
+```mermaid
+flowchart LR
+  N[(Your .md files)] --> L[Lembar]
+  L -->|MCP, read only| AG[Claude Code and other agents]
+  L -->|Export for AI| P[Paste into any model]
+  AG --> T1[search_notes]
+  AG --> T2[list_notes]
+  AG --> T3[read_note]
+  AG --> T4[linked_notes<br>follows the graph both ways]
+```
 
 **Export for AI** copies a document, and the notes it links to, in a form a model can tell apart.
 
@@ -80,18 +129,7 @@ Lembar is also an [MCP](https://modelcontextprotocol.io) server. Open the **AI**
 claude mcp add --scope user lembar -- "<path to Lembar>" --mcp
 ```
 
-Agents get `search_notes`, `list_notes`, `read_note` and `linked_notes`, limited to the folders and files opened in Lembar. The server is read only. What an agent reads is sent to its model provider.
-
-## See how your notes connect
-
-Links between documents become a graph. Here: 381 documents and 1,020 links. Pinch, scroll or `Ctrl` `+` `-` `0` to zoom, click a dot to open it.
-
-<table>
-<tr>
-<td width="50%" align="center" valign="top"><a href="docs/screenshots/05-graph.png"><img src="docs/screenshots/05-graph.png" alt="Graph"></a><br><sub>Graph</sub></td>
-<td width="50%" align="center" valign="top"><a href="docs/screenshots/06-graph-zoom.png"><img src="docs/screenshots/06-graph-zoom.png" alt="Zoomed in, dark"></a><br><sub>Zoomed in, dark</sub></td>
-</tr>
-</table>
+Agents are limited to the folders and files opened in Lembar, and can't change them. What an agent reads is sent to its model provider.
 
 ## Find your way
 
@@ -124,18 +162,40 @@ Presets, four themes, typography and shortcuts.
 </tr>
 </table>
 
-| Shortcut | Does |
-| --- | --- |
-| `Ctrl P` | Command palette and quick open |
-| `Ctrl N` / `Ctrl O` | New document / open file |
-| `Ctrl E` | Switch between reading and writing |
-| `Ctrl Alt G` | Graph view |
-| `Ctrl +` `Ctrl -` `Ctrl 0` | Zoom the graph |
-| `Ctrl Shift D` | Focus mode |
-| `Ctrl Alt Z` | Zen mode |
-| `Ctrl Shift /` | All shortcuts |
+## Shortcuts
 
-On macOS use `Cmd` in place of `Ctrl`.
+On macOS use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>. Inside the editor, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>/</kbd> shows the list.
+
+### Get around
+
+| Does | Keys |
+| --- | --- |
+| Command palette and quick open | <kbd>Ctrl</kbd> <kbd>P</kbd> |
+| New document / open file | <kbd>Ctrl</kbd> <kbd>N</kbd> / <kbd>Ctrl</kbd> <kbd>O</kbd> |
+| Search all documents | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> |
+| Next tab / close tab | <kbd>Ctrl</kbd> <kbd>Tab</kbd> / <kbd>Ctrl</kbd> <kbd>W</kbd> |
+| Save and keep a version | <kbd>Ctrl</kbd> <kbd>S</kbd> |
+
+### Views
+
+| Does | Keys |
+| --- | --- |
+| Reading or writing | <kbd>Ctrl</kbd> <kbd>E</kbd> |
+| Graph view | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>G</kbd> |
+| Zoom the graph: in, out, fit | <kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>Ctrl</kbd> <kbd>-</kbd> / <kbd>Ctrl</kbd> <kbd>0</kbd> |
+| Follow a <code>[[link]]</code> | <kbd>Ctrl</kbd> + click |
+| Focus / zen mode | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> / <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Z</kbd> |
+| Sidebar / settings | <kbd>Ctrl</kbd> <kbd>\</kbd> / <kbd>Ctrl</kbd> <kbd>,</kbd> |
+
+### Writing
+
+| Does | Keys |
+| --- | --- |
+| Bold / italic / link | <kbd>Ctrl</kbd> <kbd>B</kbd> / <kbd>Ctrl</kbd> <kbd>I</kbd> / <kbd>Ctrl</kbd> <kbd>K</kbd> |
+| Strikethrough / inline code | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd> / <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd> |
+| Heading 1, 2, 3 | <kbd>Ctrl</kbd> <kbd>1</kbd> <kbd>Ctrl</kbd> <kbd>2</kbd> <kbd>Ctrl</kbd> <kbd>3</kbd> |
+| Numbered / bulleted / task list | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>7</kbd> / <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>8</kbd> / <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>9</kbd> |
+| Find and replace | <kbd>Ctrl</kbd> <kbd>F</kbd> |
 
 ## Small screens too
 
