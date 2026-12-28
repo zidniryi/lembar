@@ -7,11 +7,30 @@ import { fail, getState, toast } from "../workspace/store";
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
+/** Wraps hashes, URLs and the like, so print CSS can break them without breaking ordinary words. */
+function markLong(cell: Element) {
+  const walker = cell.ownerDocument.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  while (walker.nextNode()) texts.push(walker.currentNode as Text);
+  for (const node of texts) {
+    const parts = node.data.split(/(\S{18,})/);
+    if (parts.length === 1) continue;
+    node.replaceWith(...parts.map((part, i) => {
+      if (i % 2 === 0) return part;
+      const span = cell.ownerDocument.createElement("span");
+      span.className = "long";
+      span.textContent = part;
+      return span;
+    }));
+  }
+}
+
 async function article(path: string, text: string): Promise<string> {
   const box = document.createElement("template");
   box.innerHTML = render(text);
   box.content.querySelectorAll(".copy").forEach((b) => b.remove());
   box.content.querySelectorAll("input").forEach((i) => i.setAttribute("disabled", ""));
+  box.content.querySelectorAll("td, th").forEach(markLong);
   // Video and audio stay as relative links next to the exported page.
   box.content.querySelectorAll("video[data-src], audio[data-src]").forEach((m) => m.setAttribute("src", m.getAttribute("data-src")!));
   await Promise.all(
@@ -23,6 +42,9 @@ async function article(path: string, text: string): Promise<string> {
   return box.innerHTML;
 }
 
+// Margins and page numbers. Android ignores page margins, so there they come from app.css.
+const PAGE = `@page { margin: 18mm 17mm; @bottom-center { content: counter(page); font: 9pt Georgia, serif; color: #8a8478; } }`;
+
 export function htmlDocument(name: string, body: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -32,6 +54,8 @@ export function htmlDocument(name: string, body: string): string {
 <title>${escape(name)}</title>
 <style>
 body{margin:0;padding:56px 24px;background:#fbf9f4;color:#24211c}
+${PAGE}
+@media print{body{padding:0;background:#fff}}
 ${proseCss}
 </style>
 </head>
@@ -80,6 +104,12 @@ export async function exportPdf() {
   try {
     // Android prints edge to edge, so the page margins come from CSS there.
     document.documentElement.classList.toggle("android", android());
+    if (!android() && !document.getElementById("page-style")) {
+      const style = document.createElement("style");
+      style.id = "page-style";
+      style.textContent = PAGE;
+      document.head.append(style);
+    }
     const root = document.getElementById("print-root")!;
     root.innerHTML = `<article class="prose">${await article(active, docs[active].text)}</article>`;
     await Promise.all([...root.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));

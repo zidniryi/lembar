@@ -6,7 +6,7 @@ import { basename, decode, dirname, encode, isUnder, title, titleFrom, type Form
 export type Mode = "write" | "source" | "split" | "read";
 export type SaveStatus = "saved" | "dirty" | "saving" | "error" | "conflict";
 export type Overlay = "palette" | "settings" | "history" | "shortcuts" | "ai" | null;
-export type Panel = "files" | "search" | "outline";
+export type Panel = "files" | "search" | "outline" | "tags";
 
 export interface ToastAction { label: string; run: () => void }
 export interface Doc { path: string; text: string; saved: string; format: Format; mtime: number; status: SaveStatus; rev: number }

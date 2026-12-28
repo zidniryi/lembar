@@ -12,6 +12,7 @@ export function AiDialog() {
   const [withLinks, setWithLinks] = useState(true);
   const [context, setContext] = useState({ text: "", count: 0 });
   const [exe, setExe] = useState("");
+  const [write, setWrite] = useState(false);
 
   useEffect(() => {
     backend.appPath().then(setExe, () => setExe(""));
@@ -35,8 +36,9 @@ export function AiDialog() {
   }, [active, withLinks]);
 
   const copy = (text: string) => navigator.clipboard.writeText(text).then(() => toast("Copied"), fail);
-  const command = `claude mcp add --scope user lembar -- "${exe}" --mcp`;
-  const config = JSON.stringify({ mcpServers: { lembar: { command: exe, args: ["--mcp"] } } }, null, 2);
+  const args = write ? ["--mcp", "--write"] : ["--mcp"];
+  const command = `claude mcp add --scope user lembar -- "${exe}" ${args.join(" ")}`;
+  const config = JSON.stringify({ mcpServers: { lembar: { command: exe, args } } }, null, 2);
 
   return (
     <Modal title="AI" onClose={() => set({ overlay: null })}>
@@ -61,12 +63,16 @@ export function AiDialog() {
         <h4>Connect an agent (MCP)</h4>
         {exe ? (
           <>
-            <p>Claude Code and other agents can search and read the folders opened here. Read only: they can't change your notes.</p>
+            <p>Claude Code and other agents can search and read the folders opened here. {write ? "They can also create, append to and edit notes, but not delete them. Old versions are kept in Document history." : "Read only: they can't change your notes."}</p>
+            <label className="check">
+              <input type="checkbox" checked={write} onChange={(e) => setWrite(e.target.checked)} /> Let agents write notes
+            </label>
             <pre>{command}</pre>
             <div className="actions">
               <button className="btn" onClick={() => copy(command)}>Copy command for Claude Code</button>
               <button className="btn" onClick={() => copy(config)}>Copy JSON for other agents</button>
             </div>
+            <p className="quiet">This changes the command you copy. If Lembar is already added, remove it first: claude mcp remove --scope user lembar</p>
             <p className="quiet">What an agent reads is sent to its model provider. Keep passwords and keys out of these folders.</p>
           </>
         ) : (

@@ -2,6 +2,7 @@ import { tauriBackend } from "./tauri";
 import { webBackend } from "./web";
 
 export interface Node { name: string; path: string; dir: boolean; mtime: number; children: Node[] }
+export interface Tag { tag: string; paths: string[] }
 export interface Hit { path: string; line: number; text: string }
 export interface Draft { path: string; content: string; updated: number }
 export interface Version { id: number; created: number; size: number }
@@ -25,6 +26,7 @@ export interface Backend {
   move(path: string, dir: string): Promise<string>;
   remove(path: string): Promise<void>;
   search(query: string): Promise<Hit[]>;
+  tags(): Promise<Tag[]>;
   readAsset(doc: string, src: string): Promise<string>;
   /** A URL a video or audio element can stream. */
   mediaUrl(doc: string, src: string): Promise<string>;

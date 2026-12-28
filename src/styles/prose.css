@@ -43,3 +43,31 @@
 .hljs-title, .hljs-section, .hljs-name, .tk-fn { color: var(--hl-fn, #2f5e9e); }
 .hljs-comment, .hljs-quote, .hljs-meta, .tk-com { color: var(--hl-com, #99917f); font-style: italic; }
 .hljs-deletion { color: var(--accent, #bb4128); }
+
+/* On paper: always dark ink, whatever the app theme, and nothing cut across pages or off the edge. */
+@media print {
+  :root, :root[data-theme] { color-scheme: light !important; background: #fff !important; }
+  .prose {
+    --ink: #1d1b17; --ink-2: #55504a; --ink-3: #8a8478; --line: #ddd8cc; --rail: #f6f3ec; --raise: #fff; --accent: #bb4128;
+    --hl-key: #a23a52; --hl-str: #46723a; --hl-num: #9a5b13; --hl-fn: #2f5e9e; --hl-com: #7d766a;
+    color: #1d1b17; font-size: 11pt; line-height: 1.6; max-width: none;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { break-after: avoid; break-inside: avoid; }
+  .prose h1 { padding-bottom: .3em; border-bottom: 1.5px solid var(--accent); }
+  .prose p, .prose li { orphans: 3; widows: 3; }
+  .prose pre, .prose blockquote, .prose img, .prose tr { break-inside: avoid; }
+  .prose pre { white-space: pre-wrap; overflow: visible; overflow-wrap: anywhere; }
+  .prose .table { overflow: visible; }
+  /* Wide tables wrap inside the page: paper can't scroll sideways. */
+  .prose table { font-size: .85em; max-width: 100%; }
+  .prose th, .prose td { overflow-wrap: break-word; padding-right: .6em; }
+  /* Only code and very long strings may break mid-word, so short words stay whole. */
+  .prose td code, .prose th code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .prose .long { overflow-wrap: anywhere; }
+  .prose thead { display: table-header-group; }
+  .prose img { max-height: 220mm; }
+  .prose .meta { display: none; }
+  .prose .pagebreak { break-after: page; }
+  .prose .pagebreak + * { margin-top: 0; }
+}

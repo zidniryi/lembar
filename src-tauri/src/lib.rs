@@ -324,6 +324,16 @@ fn remove_entry(state: St, path: String) -> R<()> {
 
 #[tauri::command]
 async fn search(state: St<'_>, query: String) -> R<Vec<docs::Hit>> {
+    Ok(docs::search(&granted(&state), &query))
+}
+
+#[tauri::command]
+async fn tags(state: St<'_>) -> R<Vec<docs::Tag>> {
+    Ok(docs::tag_index(&granted(&state)))
+}
+
+/// Every document the user has opened.
+fn granted(state: &AppState) -> Vec<PathBuf> {
     let grants = state.grants().clone();
     let mut paths = vec![];
     for root in &grants.roots {
@@ -334,7 +344,7 @@ async fn search(state: St<'_>, query: String) -> R<Vec<docs::Hit>> {
             paths.push(f);
         }
     }
-    Ok(docs::search(&paths, &query))
+    paths
 }
 
 /// A linked file: anything beside the document, or elsewhere inside a granted folder.
@@ -626,7 +636,7 @@ pub fn run() {
     // Before any window or plugin: an agent launched us to serve notes over stdio.
     #[cfg(desktop)]
     if std::env::args().nth(1).as_deref() == Some("--mcp") {
-        return mcp::serve();
+        return mcp::serve(std::env::args().any(|a| a == "--write"));
     }
     let builder = tauri::Builder::default();
     // Must be the first plugin: a second launch hands its files to the open window.
@@ -659,7 +669,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             boot, take_pending, pick_workspace, pick_files, remove_workspace, list_tree, read_file, write_file,
-            create_file, create_folder, rename_entry, move_entry, remove_entry, search, read_asset, media_path, open_asset, save_asset, attach_dropped, import_text,
+            create_file, create_folder, rename_entry, move_entry, remove_entry, search, tags, read_asset, media_path, open_asset, save_asset, attach_dropped, import_text,
             kv_get, kv_set, draft_save, draft_clear, drafts, history_add, history_list, history_get, export_file,
             print_page, open_external, reveal, reveal_export, app_path
         ])

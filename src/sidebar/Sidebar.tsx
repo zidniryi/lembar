@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Logo } from "../ui/Logo";
 import { ChevronRight, Download, FileInput, FilePlus2, FileText, FolderOpen, MoreHorizontal, Pin, Settings as Gear, Star, Sparkles } from "lucide-react";
-import { backend, type Hit, type Node } from "../native/backend";
+import { backend, type Hit, type Node, type Tag } from "../native/backend";
 import { basename, title } from "../lib/text";
 import { fail, importFiles, newDocument, open, openFiles, openGraph, openWorkspace, set, targetDir, useStore } from "../workspace/store";
 import { outline } from "../reader/markdown";
@@ -128,6 +128,37 @@ function Outline() {
   );
 }
 
+function Tags({ openMenu }: { openMenu: OpenMenu }) {
+  const trees = useStore((s) => s.trees);
+  // Tags are read from disk, so look again whenever the open note has been saved.
+  const saved = useStore((s) => (s.active ? s.docs[s.active]?.saved : undefined));
+  const [tags, setTags] = useState<Tag[] | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    backend.tags().then((t) => live && setTags(t), fail);
+    return () => {
+      live = false;
+    };
+  }, [trees, saved]);
+  if (!tags) return null;
+  if (!tags.length) return <div className="row">Write #tag in a note to group it here.</div>;
+  return (
+    <>
+      {tags.map((t) => (
+        <div key={t.tag}>
+          <button className="row" aria-expanded={shown === t.tag} onClick={() => setShown(shown === t.tag ? null : t.tag)}>
+            <ChevronRight size={14} style={{ transform: shown === t.tag ? "rotate(90deg)" : "none", transition: "transform .15s" }} />
+            <span>#{t.tag}</span>
+            <span style={{ flex: "none", opacity: 0.5 }}>{t.paths.length}</span>
+          </button>
+          {shown === t.tag && t.paths.map((p) => <FileRow key={p} path={p} openMenu={openMenu} depth={1} />)}
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function Sidebar() {
   const { sidebar, sidebarWidth, panel, mobile } = useStore((s) => s);
   const { openMenu, menu } = useMenu();
@@ -149,15 +180,15 @@ export function Sidebar() {
         <button className="icon-btn" aria-label="Import documents" title="Import documents" onClick={importFiles}><Download size={16} /></button>
       </div>
       <div className="tabs-mini" role="tablist">
-        {(["files", "search", "outline"] as const).map((p) => (
+        {(["files", "search", "outline", "tags"] as const).map((p) => (
           <button key={p} role="tab" aria-selected={panel === p} onClick={() => set({ panel: p })}>
-            {{ files: "Library", search: "Search", outline: "Outline" }[p]}
+            {{ files: "Library", search: "Search", outline: "Outline", tags: "Tags" }[p]}
           </button>
         ))}
         <button aria-label="Graph view" title="Graph view (Ctrl Alt G)" onClick={openGraph}>Graph</button>
       </div>
       <div className="side-scroll">
-        {panel === "files" ? <Files openMenu={openMenu} /> : panel === "search" ? <Search /> : <Outline />}
+        {panel === "files" ? <Files openMenu={openMenu} /> : panel === "search" ? <Search /> : panel === "tags" ? <Tags openMenu={openMenu} /> : <Outline />}
       </div>
       <div className="flex justify-between p-2">
         <button className="row" style={{ width: "auto" }} onClick={() => set({ overlay: "settings" })}><Gear size={14} /> Settings</button>

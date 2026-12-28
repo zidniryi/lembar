@@ -1,3 +1,4 @@
+import { tagsOf } from "../lib/text";
 /** Browser fallback used for UI development and tests. Data stays in localStorage. */
 import type { Backend, Draft, Node } from "./backend";
 import welcome from "./welcome.md?raw";
@@ -135,6 +136,11 @@ export const webBackend: Backend = {
         .slice(0, 5);
       return hits.length || !base(path).toLowerCase().includes(q) ? hits : [{ path, line: 0, text: "" }];
     });
+  },
+  tags: async () => {
+    const all = new Map<string, string[]>();
+    for (const [path, f] of Object.entries(db().files)) for (const tag of tagsOf(f.content)) all.set(tag, [...(all.get(tag) ?? []), path]);
+    return [...all].sort(([a], [b]) => a.localeCompare(b)).map(([tag, paths]) => ({ tag, paths }));
   },
   readAsset: async () => {
     throw "Local images need the desktop app";

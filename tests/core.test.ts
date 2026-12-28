@@ -3,7 +3,7 @@ import { linksFor, markdownFor, pastedName } from "../src/editor/attach";
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { EditorState, type StateCommand, type Transaction } from "@codemirror/state";
-import { decode, encode, fuzzy, joinRelative, stats, titleFrom } from "../src/lib/text";
+import { decode, encode, fuzzy, joinRelative, stats, titleFrom, tagsOf } from "../src/lib/text";
 import { outline, render, toggleTask } from "../src/reader/markdown";
 import { buildGraph } from "../src/graph/links";
 import { zoomAt } from "../src/graph/GraphView";
@@ -121,4 +121,9 @@ describe("titleFrom", () => {
     expect(titleFrom("```\n\n...\n")).toBe("");
     expect([...titleFrom("a".repeat(200))].length).toBe(60);
   });
+});
+
+it("tags come from front matter and text, not from code", () => {
+  const body = '---\ntags: [Kerja, "ide"]\n---\n# Judul\nLihat #proyek/lembar dan #Kerja. Issue #12 `#kode`\n';
+  expect(tagsOf(body)).toEqual(["kerja", "ide", "proyek/lembar"]);
 });

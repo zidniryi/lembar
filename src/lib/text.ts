@@ -67,6 +67,38 @@ export function ago(ms: number): string {
 }
 
 /** A file name taken from the first line with words in it, or "" when there is none. */
+/** Tags of a note, as the desktop app reads them: front matter `tags:` and `#tag` in the text. */
+export function tagsOf(body: string): string[] {
+  const out = new Set<string>();
+  const add = (raw: string) => {
+    const tag = raw.trim().replace(/^["'#]+|["'/-]+$/g, "").toLowerCase();
+    if (/\p{L}/u.test(tag)) out.add(tag);
+  };
+  let text = body.replace(/^\uFEFF/, "");
+  const front = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/.exec(text);
+  if (front) {
+    text = text.slice(front[0].length);
+    let list = false;
+    for (const line of front[1].split(/\r?\n/)) {
+      const key = /^tags?:(.*)$/.exec(line);
+      const item = /^\s*- (.*)$/.exec(line);
+      if (key) {
+        list = !key[1].trim();
+        key[1].trim().replace(/^\[|\]$/g, "").split(",").forEach(add);
+      } else if (list && item) add(item[1]);
+      else list = false;
+    }
+  }
+  let fence = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    else if (!fence) line.split("`").filter((_, i) => i % 2 === 0).forEach((part) => {
+      for (const m of part.matchAll(/(?<=^|\s)#([\p{L}\p{N}_/-]+)/gu)) add(m[1]);
+    });
+  }
+  return [...out];
+}
+
 export function titleFrom(text: string): string {
   for (const line of text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").split("\n")) {
     const name = line

@@ -25,6 +25,7 @@ export const tauriBackend: Backend = {
   move: (path, dir) => invoke("move_entry", { path, dir }),
   remove: (path) => invoke("remove_entry", { path }),
   search: (query) => invoke("search", { query }),
+  tags: () => invoke("tags"),
   readAsset: (doc, src) => invoke("read_asset", { doc, src }),
   mediaUrl: async (doc, src) => convertFileSrc(await invoke<string>("media_path", { doc, src })),
   openAsset: (doc, src) => invoke("open_asset", { doc, src }),

@@ -38,6 +38,11 @@ export function slug(text: string, seen: Map<string, number>): string {
   return n ? `${base}-${n}` : base;
 }
 
+// A line holding only <!-- pagebreak --> starts a new page in PDF.
+md.core.ruler.push("pagebreak", (state) => {
+  for (const t of state.tokens) if (t.type === "html_block" && /^\s*<!--\s*pagebreak\s*-->\s*$/.test(t.content)) t.content = '<div class="pagebreak"></div>\n';
+});
+
 // Source line numbers on blocks (for outline jumps and split scrolling), heading ids and task boxes.
 md.core.ruler.push("lembar", (state) => {
   const seen = new Map<string, number>();

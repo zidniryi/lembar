@@ -74,6 +74,7 @@ export function commands(): Command[] {
     { label: "Keyboard shortcuts", hint: key("Ctrl /"), run: () => set({ overlay: "shortcuts" }) },
     { label: "Toggle sidebar", hint: key("Ctrl \\"), run: () => set({ sidebar: !s.sidebar }) },
     { label: "Search all documents", hint: key("Ctrl Shift F"), run: () => set({ panel: "search", sidebar: true }) },
+    { label: "Show tags", run: () => set({ panel: "tags", sidebar: true }) },
     { label: "Show outline", doc: true, run: () => set({ panel: "outline", sidebar: true }) },
     { label: "Document history…", doc: true, run: () => set({ overlay: "history" }) },
     { label: "Export for AI…", doc: true, run: () => set({ overlay: "ai" }) },

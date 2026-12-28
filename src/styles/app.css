@@ -81,8 +81,8 @@ button { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transp
 .brand .logo { margin-right: 8px; }
 .brand .icon-btn { width: 28px; }
 .brand b { font: 600 17px/1 var(--serif); letter-spacing: .07em; text-transform: uppercase; }
-.tabs-mini { display: flex; gap: 2px; padding: 0 12px 6px; }
-.tabs-mini button { padding: 4px 10px; border-radius: 6px; color: var(--ink-2); font-weight: 500; }
+.tabs-mini { display: flex; justify-content: space-between; padding: 0 6px 6px; }
+.tabs-mini button { padding: 4px 5px; font-size: 13px; border-radius: 6px; color: var(--ink-2); font-weight: 500; }
 .tabs-mini button[aria-selected="true"] { color: var(--ink); background: var(--hover); }
 .side-scroll { flex: 1; overflow: auto; padding: 4px 8px 20px; }
 .section { display: flex; align-items: center; justify-content: space-between; padding: 14px 4px 3px 8px; font: italic 400 13.5px var(--serif); color: var(--ink-3); min-height: 22px; }
