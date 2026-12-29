@@ -32,6 +32,12 @@
 </p>
 
 <p align="center">
+  <a href="https://www.arkaiv.id/saas/lembar-md-68f38d35?ref=badge" target="_blank" rel="noopener">
+    <img src="https://www.arkaiv.id/badge/arkaiv-dark-id.svg" alt="Terdaftar di Arkaiv.id" width="172" height="54">
+  </a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/showcase.png" alt="Lembar MD: the Write view with its formatting toolbar, the graph view and the phone layout" width="100%">
 </p>
 
